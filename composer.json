@@ -1,5 +1,5 @@
 {
-    "name": "sudip-work/laravel-sms-gateway",
+    "name": "sudippalash/sms-gateway",
     "description": "Send SMS through Bangladeshi gateways (BulkSMSBD, SSL Wireless, Alpha SMS) from Laravel, with credentials you pass in.",
     "keywords": ["laravel", "sms", "sms-gateway", "bangladesh", "bulksmsbd", "ssl-wireless", "alpha-sms"],
     "license": "MIT",

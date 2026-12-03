@@ -15,7 +15,7 @@ PHP 8.2+ and Laravel 11, 12 or 13.
 ## Installation
 
 ```bash
-composer require sudip-work/laravel-sms-gateway
+composer require sudippalash/sms-gateway
 ```
 
 The service provider and the `Sms` facade are registered automatically. To change the country code, timeout or a gateway's URL, publish the config:
