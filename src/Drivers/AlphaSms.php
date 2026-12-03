@@ -13,7 +13,9 @@ class AlphaSms implements SmsInterface
 {
     public function send(array $credentials, string $phone, string $message): void
     {
-        $response = Http::timeout(config('sms-gateway.timeout'))->asForm()->post(config('sms-gateway.gateways.alpha_sms.url'), [
+        $url = config('sms-gateway.gateways.alpha_sms.url');
+
+        $response = Http::timeout(config('sms-gateway.timeout'))->asForm()->post($url, [
             'api_key' => $credentials['api_key'],
             'to' => $phone,
             'msg' => $message,

@@ -13,7 +13,9 @@ class BulkSmsBd implements SmsInterface
 {
     public function send(array $credentials, string $phone, string $message): void
     {
-        $response = Http::timeout(config('sms-gateway.timeout'))->asForm()->post(config('sms-gateway.gateways.bulksmsbd.url'), [
+        $url = config('sms-gateway.gateways.bulksmsbd.url');
+
+        $response = Http::timeout(config('sms-gateway.timeout'))->asForm()->post($url, [
             'api_key' => $credentials['api_key'],
             'senderid' => $credentials['sender_id'],
             'type' => 'text',

@@ -14,7 +14,9 @@ class SslWireless implements SmsInterface
 {
     public function send(array $credentials, string $phone, string $message): void
     {
-        $response = Http::timeout(config('sms-gateway.timeout'))->post(config('sms-gateway.gateways.ssl_wireless.url'), [
+        $url = config('sms-gateway.gateways.ssl_wireless.url');
+
+        $response = Http::timeout(config('sms-gateway.timeout'))->post($url, [
             'api_token' => $credentials['api_token'],
             'sid' => $credentials['sender_id'],
             'msisdn' => $phone,
