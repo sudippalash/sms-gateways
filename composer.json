@@ -1,0 +1,50 @@
+{
+    "name": "sudip-work/laravel-sms-gateway",
+    "description": "Send SMS through Bangladeshi gateways (BulkSMSBD, SSL Wireless, Alpha SMS) from Laravel, with credentials you pass in.",
+    "keywords": ["laravel", "sms", "sms-gateway", "bangladesh", "bulksmsbd", "ssl-wireless", "alpha-sms"],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "guzzlehttp/guzzle": "^7.8",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0|^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sudip\\SmsGateway\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sudip\\SmsGateway\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Sudip\\SmsGateway\\SmsGatewayServiceProvider"
+            ],
+            "aliases": {
+                "Sms": "Sudip\\SmsGateway\\Facades\\Sms"
+            }
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
