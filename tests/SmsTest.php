@@ -61,14 +61,42 @@ test('a missing credential is refused before anything is sent', function () {
 });
 
 test('a refused SMS throws without the credentials in the message', function () {
-    Http::fake(['*' => Http::response(['response_code' => 1002, 'error_message' => 'key secret-key is wrong'])]);
+    // The "/" is JSON-escaped in the response, so the key comes back as "secret\/key".
+    Http::fake(['*' => Http::response(['response_code' => 1002, 'error_message' => 'key secret/key is wrong'])]);
 
     try {
-        Sms::send('bulksmsbd', ['api_key' => 'secret-key', 'sender_id' => '8809600000000'], '01712345678', 'Hello');
+        Sms::send('bulksmsbd', ['api_key' => 'secret/key', 'sender_id' => '8809600000000'], '01712345678', 'Hello');
         $this->fail('No exception was thrown.');
     } catch (SmsException $e) {
         expect($e->gateway)->toBe('bulksmsbd')
-            ->and($e->getMessage())->toContain('BulkSMSBD')->not->toContain('secret-key')
+            ->and($e->getMessage())->toContain('BulkSMSBD')->not->toContain('secret/key')->not->toContain('secret\/key')
             ->and($e->getPrevious())->toBeNull();
     }
+});
+
+test('a success code sent as a string is accepted', function () {
+    Http::fake([
+        'bulksmsbd.net/*' => Http::response(['response_code' => '202']),
+        'api.sms.net.bd/*' => Http::response(['error' => '0']),
+    ]);
+
+    Sms::send('bulksmsbd', ['api_key' => 'secret-key', 'sender_id' => '8809600000000'], '01712345678', 'Hello');
+    Sms::send('alpha_sms', ['api_key' => 'secret-key'], '01712345678', 'Hello');
+
+    Http::assertSentCount(2);
+});
+
+test('an answer without a success code is a refusal', function () {
+    Http::fake(['*' => Http::response('<html>Maintenance</html>')]);
+
+    Sms::send('alpha_sms', ['api_key' => 'secret-key'], '01712345678', 'Hello');
+})->throws(SmsException::class);
+
+test('a phone without digits is refused before anything is sent', function () {
+    Http::fake();
+
+    expect(fn () => Sms::send('alpha_sms', ['api_key' => 'secret-key'], 'N/A', 'Hello'))
+        ->toThrow(SmsException::class, 'not a phone number');
+
+    Http::assertNothingSent();
 });

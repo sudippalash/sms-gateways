@@ -21,7 +21,8 @@ class AlphaSms implements SmsInterface
             'msg' => $message,
         ])->throw();
 
-        if ($response->json('error') !== 0) {
+        // The code can come as a number or a string. A missing code is not a success.
+        if (! in_array($response->json('error'), [0, '0'], true)) {
             throw new RuntimeException('Alpha SMS refused the SMS: '.$response->body());
         }
     }

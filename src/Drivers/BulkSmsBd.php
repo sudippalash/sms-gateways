@@ -23,7 +23,8 @@ class BulkSmsBd implements SmsInterface
             'message' => $message,
         ])->throw();
 
-        if ($response->json('response_code') !== 202) {
+        // The code can come as a number or a string.
+        if (! in_array($response->json('response_code'), [202, '202'], true)) {
             throw new RuntimeException('BulkSMSBD refused the SMS: '.$response->body());
         }
     }

@@ -38,7 +38,7 @@ try {
 }
 ```
 
-`send()` throws an `SmsException` when a credential is missing or the gateway refuses the SMS, and an `InvalidArgumentException` for an unknown gateway key.
+`send()` throws an `SmsException` when a credential is missing, the phone number has no digits or the gateway refuses the SMS, and an `InvalidArgumentException` for an unknown gateway key.
 
 ### Phone numbers
 
