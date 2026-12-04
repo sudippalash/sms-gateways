@@ -9,7 +9,7 @@ use Sudip\SmsGateway\SmsManager;
 /**
  * @method static array gateways()
  * @method static SmsInterface driver(string $gateway)
- * @method static void send(string $gateway, array $credentials, string $phone, string $message)
+ * @method static array send(string $gateway, array $credentials, string $phone, string $message)
  * @method static string normalisePhone(string $phone)
  *
  * @see SmsManager

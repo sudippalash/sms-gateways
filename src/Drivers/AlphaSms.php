@@ -3,7 +3,6 @@
 namespace Sudip\SmsGateway\Drivers;
 
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 use Sudip\SmsGateway\Contracts\SmsInterface;
 
 /**
@@ -11,7 +10,7 @@ use Sudip\SmsGateway\Contracts\SmsInterface;
  */
 class AlphaSms implements SmsInterface
 {
-    public function send(array $credentials, string $phone, string $message): void
+    public function send(array $credentials, string $phone, string $message): array
     {
         $url = config('sms-gateway.gateways.alpha_sms.url');
 
@@ -21,9 +20,11 @@ class AlphaSms implements SmsInterface
             'msg' => $message,
         ])->throw();
 
-        // The code can come as a number or a string. A missing code is not a success.
-        if (! in_array($response->json('error'), [0, '0'], true)) {
-            throw new RuntimeException('Alpha SMS refused the SMS: '.$response->body());
-        }
+        return [
+            // The code can come as a number or a string. A missing code is not a success.
+            'success' => in_array($response->json('error'), [0, '0'], true),
+            'message' => (string) $response->json('msg'),
+            'response' => $response->json(),
+        ];
     }
 }

@@ -27,18 +27,24 @@ php artisan vendor:publish --tag=sms-gateway-config
 ## Usage
 
 ```php
-use Sudip\SmsGateway\Exceptions\SmsException;
 use Sudip\SmsGateway\Facades\Sms;
 
-try {
-    Sms::send('bulksmsbd', ['api_key' => '...', 'sender_id' => '...'], '01712345678', 'Your code is 123456');
-} catch (SmsException $e) {
-    // $e->gateway is the gateway key. The message never holds the credentials, so it's safe to log.
-    report($e);
+$result = Sms::send('bulksmsbd', ['api_key' => '...', 'sender_id' => '...'], '01712345678', 'Your code is 123456');
+
+if (! $result['success']) {
+    logger()->warning('SMS not sent: '.$result['message'], $result);
 }
 ```
 
-`send()` throws an `SmsException` when a credential is missing, the phone number has no digits or the gateway refuses the SMS, and an `InvalidArgumentException` for an unknown gateway key.
+`send()` answers the same way for every gateway:
+
+| Key        | Value                                                              |
+| ---------- | ------------------------------------------------------------------ |
+| `success`  | `true` when the gateway accepted the SMS, otherwise `false`.       |
+| `message`  | The gateway's message, or why the SMS wasn't sent.                 |
+| `response` | The gateway's own answer as an array, or `null` when it gave none. |
+
+It doesn't throw when the SMS isn't sent (a missing credential, a phone number without digits, a gateway that refuses or can't be reached): `success` is `false`. The answer never holds a `secret` credential, so it's safe to log. Only an unknown gateway key throws, an `InvalidArgumentException`.
 
 ### Phone numbers
 
@@ -59,7 +65,7 @@ A `secret` field should be stored encrypted (e.g. an `encrypted:array` cast) and
 
 ## Adding a gateway
 
-1. Write a class that implements `Sudip\SmsGateway\Contracts\SmsInterface`. It receives the credentials, the normalised number and the message, and throws when the gateway refuses the SMS.
+1. Write a class that implements `Sudip\SmsGateway\Contracts\SmsInterface`. It receives the credentials, the normalised number and the message, and returns `success`, `message` and `response` like the drivers in `src/Drivers`.
 2. Add an entry to the `gateways` array in the config with its `name`, `driver` (your class), `url` and `fields`.
 
 In your own app, do both in the published config. To add it to the package, send a pull request with a test.

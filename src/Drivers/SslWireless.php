@@ -4,7 +4,6 @@ namespace Sudip\SmsGateway\Drivers;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Sudip\SmsGateway\Contracts\SmsInterface;
 
 /**
@@ -12,7 +11,7 @@ use Sudip\SmsGateway\Contracts\SmsInterface;
  */
 class SslWireless implements SmsInterface
 {
-    public function send(array $credentials, string $phone, string $message): void
+    public function send(array $credentials, string $phone, string $message): array
     {
         $url = config('sms-gateway.gateways.ssl_wireless.url');
 
@@ -25,8 +24,10 @@ class SslWireless implements SmsInterface
             'csms_id' => Str::random(20),
         ])->throw();
 
-        if ($response->json('status') !== 'SUCCESS') {
-            throw new RuntimeException('SSL Wireless refused the SMS: '.$response->body());
-        }
+        return [
+            'success' => $response->json('status') === 'SUCCESS',
+            'message' => (string) $response->json('error_message'),
+            'response' => $response->json(),
+        ];
     }
 }

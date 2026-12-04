@@ -3,7 +3,6 @@
 namespace Sudip\SmsGateway\Drivers;
 
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 use Sudip\SmsGateway\Contracts\SmsInterface;
 
 /**
@@ -11,7 +10,7 @@ use Sudip\SmsGateway\Contracts\SmsInterface;
  */
 class BulkSmsBd implements SmsInterface
 {
-    public function send(array $credentials, string $phone, string $message): void
+    public function send(array $credentials, string $phone, string $message): array
     {
         $url = config('sms-gateway.gateways.bulksmsbd.url');
 
@@ -23,9 +22,11 @@ class BulkSmsBd implements SmsInterface
             'message' => $message,
         ])->throw();
 
-        // The code can come as a number or a string.
-        if (! in_array($response->json('response_code'), [202, '202'], true)) {
-            throw new RuntimeException('BulkSMSBD refused the SMS: '.$response->body());
-        }
+        return [
+            // The code can come as a number or a string.
+            'success' => in_array($response->json('response_code'), [202, '202'], true),
+            'message' => (string) ($response->json('success_message') ?: $response->json('error_message')),
+            'response' => $response->json(),
+        ];
     }
 }
